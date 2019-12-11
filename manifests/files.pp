@@ -1,12 +1,6 @@
 class change_plan_frontend::files {
    $source_base = "puppet:///modules/${module_name}"
-   ensure_resource('file', [
-         '/usr/share/nginx',
-         ],
-        {
-        'ensure' => 'directory'
-        }
-    )
+   ensure_resource('file', ['/usr/share/nginx',],{'ensure' => 'directory'})
    
    file { '/usr/share/nginx/html/':
      ensure  => directory,
