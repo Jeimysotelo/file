@@ -23,7 +23,7 @@ class change_plan_frontend::config inherits change_plan_frontend::params {
     location            => '~* ^/cambiatuplan',
     location_custom_cfg_append => {
       'if' => '($http_x_forwarded_proto = \'http\'){
-        rewrite ^ http://35.202.125.120:8031/cambioplan/api/authentication;
+        rewrite ^ http://35.202.125.120:8031/changeplan/api/authentication;
       }'
     }
   } 
