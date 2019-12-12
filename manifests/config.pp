@@ -1,5 +1,21 @@
 class change_plan_frontend::config inherits change_plan_frontend::params {
     
+
+  nginx::resource::server { 'ecarrier.claro.com.co':
+    www_root    => '/usr/share/nginx/html/',
+    raw_prepend => [
+        'set_real_ip_from  130.211.0.0/16;',
+        'set_real_ip_from  35.186.229.79;',
+        'real_ip_header    X-Forwarded-For;',
+        'real_ip_recursive on;',
+    ],
+    error_pages => {
+      403 =>  '/forbidden.html',
+    },
+    #include_files => ['allowed_ip_ranges.conf'],
+    use_default_location => false,
+  }
+
     nginx::resource::location { "cambiatuplan":
     ensure              => present,
     ssl                 => false,
