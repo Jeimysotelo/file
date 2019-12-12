@@ -36,7 +36,7 @@ class change_plan_frontend::config inherits change_plan_frontend::params {
   location_custom_cfg_append => {
     'alias' => '/usr/share/nginx/html/;',
     'if' => '($http_x_forwarded_proto = \'http\'){
-      rewrite ^ http://ecarrier.claro.com.co/changeplan/api/authentication;
+      rewrite ^ http://35.202.125.120:8031/changeplan/api/authentication;
     }',
     'try_files' => '$uri $uri/ index.html;',
     }
