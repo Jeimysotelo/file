@@ -19,20 +19,20 @@ class change_plan_frontend::config inherits change_plan_frontend::params {
     nginx::resource::location { "cambiatuplan":
     ensure              => present,
     ssl                 => false,
-    server              => 'ecarrier.claro.com.co',
+    server              => 'clro.co',
     location            => '~* ^/cambiatuplan',
     location_custom_cfg_append => {
       'if' => '($http_x_forwarded_proto = \'http\'){
-        rewrite ^ http://ecarrier.claro.com.co/cambioplan/;
+        rewrite ^ http://35.202.125.120:8031/cambioplan/api/authentication;
       }'
     }
   } 
 
-  nginx::resource::location { "cambioplan":
+  nginx::resource::location { "changeplan":
   ensure              => present,
   ssl                 => false,
   server              => 'ecarrier.claro.com.co',
-  location            => '/cambioplan',
+  location            => '/changeplan',
   location_custom_cfg_append => {
     'alias' => '/usr/share/nginx/html/;',
     'if' => '($http_x_forwarded_proto = \'http\'){
