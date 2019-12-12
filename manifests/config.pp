@@ -23,7 +23,7 @@ class change_plan_frontend::config inherits change_plan_frontend::params {
     location            => '~* ^/cambiatuplan',
     location_custom_cfg_append => {
       'if' => '($http_x_forwarded_proto = \'http\'){
-        rewrite ^ http://35.202.125.120:8031/changeplan/api/authentication;
+        rewrite ^ http://ecarrier.claro.com.co/changeplan/api/authentication;
       }'
     }
   } 
@@ -42,14 +42,14 @@ class change_plan_frontend::config inherits change_plan_frontend::params {
     }
   }
 
-  nginx::resource::location { "${domain_name}_changeplan":
-    ensure         => present,
-    location       => '/changeplan',
-    server         => "${domain_name}",
-    location_custom_cfg_append => {
-    'add_header' => 'Strict-Transport-Security "max-age=0;";',
-    },
-     proxy          => 'http://35.202.125.120:8031/',
-    }
+  # nginx::resource::location { "${domain_name}_changeplan":
+  #   ensure         => present,
+  #   location       => '/changeplan',
+  #   server         => "${domain_name}",
+  #   location_custom_cfg_append => {
+  #   'add_header' => 'Strict-Transport-Security "max-age=0;";',
+  #   },
+  #    proxy          => 'http://35.202.125.120:8031/',
+  #   }
 
 }
