@@ -49,7 +49,7 @@ class change_plan_frontend::config inherits change_plan_frontend::params {
     location_custom_cfg_append => {
     'add_header' => 'Strict-Transport-Security "max-age=0;";',
     },
-     proxy          => 'http://10.60.130.87:8031/',
+     proxy          => 'http://35.202.125.120:8031/',
     }
 
 }
