@@ -19,7 +19,7 @@ class change_plan_frontend::config inherits change_plan_frontend::params {
     nginx::resource::location { "cambiatuplan":
     ensure              => present,
     ssl                 => false,
-    server              => 'clro.co',
+    server              => 'ecarrier.claro.com.co',
     location            => '~* ^/cambiatuplan',
     location_custom_cfg_append => {
       'if' => '($http_x_forwarded_proto = \'http\'){
