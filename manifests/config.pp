@@ -42,14 +42,12 @@ class change_plan_frontend::config inherits change_plan_frontend::params {
     }
   }
 
-  # nginx::resource::location { "${domain_name}_changeplan":
-  #   ensure         => present,
-  #   location       => '/changeplan',
-  #   server         => "${domain_name}",
-  #   location_custom_cfg_append => {
-  #   'add_header' => 'Strict-Transport-Security "max-age=0;";',
-  #   },
-  #    proxy          => 'http://35.202.125.120:8031/',
-  #   }
+    nginx::resource::location { "changeplan/home":
+    ensure          => present,
+    ssl             => false,
+    server          => 'ecarrier.claro.com.co',
+    location        => '/changeplan/home',
+    location_cfg_append => { 'rewrite' => '^ https://ecarrier.claro.com.co/changeplan/ permanent' },
+  }
 
 }
