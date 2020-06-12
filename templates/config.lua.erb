@@ -1,0 +1,804 @@
+----------------------------------------------------
+---- fonYou iCarrier Data routing configuration ----
+----------------------------------------------------
+
+
+local Config = {
+
+
+	--------------------------
+	-- HTTP request mapping --
+	--------------------------
+
+	-- Mapping types: query, header
+
+	RoutingVarsMapping = {
+		Msisdn = {type = "header"; key = "X-Up-SubNo"};
+		Forwarded = {type = "header"; key = "X-Forwarded-For"; transform = "firstValueCSV" };
+		Profile = {type ="query"; key = "user"};
+		Notification = {type = "header"; key = "X-fY-Type"};
+		Balance = {type = "header"; key = "X-fY-Balance"};
+		RatingGroup = {type = "header"; key = "X-fY-Rating"};
+		ServId = {type = "header"; key = "X-fY-ServiceId"};
+		ServClass = {type = "header"; key = "X-fY-ServiceClass"};
+		CerUuid = {type = "header"; key = "X-fY-UUID"};
+	};
+
+	EventVarsMapping = {
+		Msisdn = {type = "header"; key = "X-Up-SubNo"};
+	};
+
+
+	BadContentVars = {};
+
+	---------------------------------
+	-- Source Class classification --
+	---------------------------------
+
+	-- Source Classes: BROWSER_HTML, BROWSER_UNKNWON, BROWSER_NOT_HTML, APP, UNKNOWN
+	-- Fields: Priority, Methods, IncludedUserAgents, ExcludedUserAgents,
+	--         IncludedAccept, ExcludedAccept
+	-- Nil keyword in included and excluded fields: NIL
+	-- Highest priority: 1
+	-- Mehtod example : Methods  = { GET = true };
+
+	SourceClassRules = {
+	    -- Trafico de notificaciones desde Triara marcado como SMPP
+		["SMPP"] = {
+			Priority = 90;
+			IncludedUserAgents = {"SmppServer"};
+			IncludedAccept = {"text/html", "*/*"};
+		};
+		
+        -- Desviado a mc-lite sin validar whitelist
+		["BROWSER_HTML_WEB_VIEW_ANDROID"] = {
+			Priority = 90;
+			IncludedUserAgents = {"Mozilla/"};
+			IncludedUserAgents = {"; wv)/", ";wv)/"};
+			IncludedAccept = {"text/html", "*/*"};
+        };
+
+        -- Desviado a validacion de whitelist
+		["BROWSER_HTML"] = {
+			Priority = 100;
+			IncludedUserAgents = {"Mozilla/","Opera"};
+			IncludedAccept = {"text/html", "*/*"};
+		};
+
+        -- Desviado a microsite sin validar whitelist
+		["BROWSER_HTML_CHROME_ANDROID"] = {
+			Priority = 120;
+			IncludedUserAgents = {"Mozilla/"};
+			IncludedUserAgents = {"Android 10", "Android 9"};
+		};
+		
+        -- Descartado		
+		["BROWSER_UNKNOWN"] = {
+			Priority = 130;
+			IncludedUserAgents = {"Mozilla/"};
+			IncludedAccept = {"NIL"};
+		};
+
+        -- Descartado	
+		["BROWSER_NOT_HTML"] = {
+			Priority = 140;
+			IncludedUserAgents = {"Mozilla/"};
+		};
+
+        -- Descartado
+		["APP"] = {
+			Priority = 200;
+			ExcludedUserAgents = {"Mozilla/","Opera"};
+		};
+
+		["UNKNOWN"] = {
+			Priority = 300;
+		};
+	};
+
+	--------------------
+	-- Default values --
+	--------------------
+
+	DefaultResponse = "REDIRECT";
+	DefaultResponseURL = "http://ecarrier.claro.com.co/mc-lite";
+	DefaultResponseTarget = "MC-LITE";
+
+	-- Default Redis Connection
+
+	DefRedisHosts = { "<%=@odatos_redis_default_ip%>" };
+	DefRedisPort = <%=@odatos_redis_default_port%>;
+	DefRedisConnTimeout = 500;
+	DefRedisConnIdleTimeout = 60000;
+	DefRedisConnPoolSize = 1000;
+	DefRedisBalancer = "ROUND_ROBIN";
+
+	-------------------
+	-- Target values --
+	-------------------
+
+	-- Common values
+
+	TARGET_DISCARDED =  "DISCARDED";
+	TARGET_FY_PORTAL = "FY_PORTAL";
+	TARGET_MICROSITE = "MICROSITE";
+	TARGET_WHITELIST = "WHITELIST";
+	TARGET_WHITELIST_2 = "WHITELIST_2";
+
+	-- BU specific values
+
+	TARGET_ANTICA_PORTAL = "ANTICA_PORTAL";
+
+
+	-----------------------
+	-- Actions Sequences --
+	-----------------------
+
+	-- Sequence elements
+	-- Elem types: ACTION, COND_ACTION
+	-- Element Action is module function name
+	-- Actions: internalEncrypt, externalDecrypt, throughputCtrl, sat
+	-- Conditional types: INTERNAL, EXTERNAL
+	SequenceElements = {
+
+		-- Actions
+
+		ENCRYPT = { Type = "ACTION"; Action = "internalEncrypt"; };
+		RSA_DECRYPT = { Type = "ACTION"; Action = "externalDecrypt"; };
+		PORTAL_THROUGHPUT_CTRL = { Type = "ACTION"; Action = "throughputCtrl"; };
+		NOT_HTML_PORTAL_THROUGHPUT_CTRL = { Type = "ACTION"; Action = "throughputCtrl"; };
+		UNKNOWN_PORTAL_THROUGHPUT_CTRL = { Type = "ACTION"; Action = "throughputCtrl"; };
+		APP_PORTAL_THROUGHPUT_CTRL = { Type = "ACTION"; Action = "throughputCtrl"; };
+		WHITELIST_THROUGHPUT_CTRL = { Type = "ACTION"; Action = "throughputCtrl"; };
+		WHITELIST_2_THROUGHPUT_CTRL = { Type = "ACTION"; Action = "throughputCtrl"; };
+		REDIS_THROUGHPUT_CTRL = { Type = "ACTION"; Action = "throughputCtrl"; };
+		REDIS_ACTION_A = { Type = "ACTION"; Action = "externalRedisAction"; };
+		REDIS_ACTION_B = { Type = "ACTION"; Action = "externalRedisAction"; };
+		REDIS_ACTION_C = { Type = "ACTION"; Action = "externalRedisAction"; };
+		REDIS_ACTION_D = { Type = "ACTION"; Action = "externalRedisAction"; };
+		REDIS_ACTION_E = { Type = "ACTION"; Action = "externalRedisAction"; };
+		REDIS_APP_ACTION_A = { Type = "ACTION"; Action = "externalRedisAction"; };
+		
+		WV_THROUGHPUT_CTRL = { Type = "ACTION"; Action = "throughputCtrl"; };
+		ANDROID_THROUGHPUT_CTRL = { Type = "ACTION"; Action = "throughputCtrl"; };
+
+		-- Conditional actions
+
+		USER_PROFILE_COND = {
+			Type = "COND_ACTION";
+			Action = "userProfilingRules";
+			SequenceByResult = {
+				["whitelist"] = { Sequence = {"WHITELIST_THROUGHPUT_CTRL"};};
+				["whitelist_2"] = { Sequence = {"WHITELIST_2_THROUGHPUT_CTRL"};};
+				["no_whitelist"] = { Sequence = {"PORTAL_THROUGHPUT_CTRL"};};
+			};
+		};
+
+--		HOST_PROFILE_COND = {
+--			Type = "COND_ACTION";
+--			Action = "hostProfilingRules";
+--			SequenceByResult = {
+--				["sat"] = {"SAT_ADM"};
+--			};
+--		};
+
+		REDIS_THROUGHPUT_CONDITION = {
+			Type = "COND_ACTION";
+			Action = "throughputCtrl";
+			SequenceByResult = {
+				["smppredis_a"] = { Sequence = {"REDIS_ACTION_A"};};
+				["smppredis_b"] = { Sequence = {"REDIS_ACTION_B"};};
+				["smppredis_c"] = { Sequence = {"REDIS_ACTION_C"};};
+				["smppredis_d"] = { Sequence = {"REDIS_ACTION_D"};};
+				["smppredis_e"] = { Sequence = {"REDIS_ACTION_E"};};
+			};
+		};
+
+	};
+
+
+	-- Maximum number of sequences elements allowed to execute in a request
+	MaxSequencesElemAllowed = 30;
+
+	-- Defined sequences by classification conditions
+	-- Conditions: priority, source, trafficClass
+	-- Highest priority: 1
+	-- Response values: REDIRECT, LOCATION_CAPTURE, NO_CONTENT
+	-- Target values: DISCARDED, FY_PORTAL, and BU defined values
+	-- Url values: url to redirect request, internal location or system html nginx html dir relative file path
+	ActionSequences = {
+
+    -- NUEVAS
+		{
+			Condition = { priority = 100; source = "BROWSER_HTML_WEB_VIEW_ANDROID";};
+			Sequence = { "ENCRYPT", "USER_PROFILE_COND" };
+			DefaultResponse = "REDIRECT";
+			DefaultUrl = "http://ecarrier.claro.com.co/mc-lite";
+			DefaultTarget = "MC-LITE";
+		};
+		{
+			Condition = { priority = 100; source = "BROWSER_HTML_CHROME_ANDROID";};
+			Sequence = { "ENCRYPT", "USER_PROFILE_COND" };
+			DefaultResponse = "REDIRECT";
+			DefaultUrl = "http://ecarrier.claro.com.co/microsite";
+			DefaultTarget = "MICROSITE";
+		};
+		
+		{
+			Condition = { priority = 100; source = "BROWSER_HTML";};
+			Sequence = { "ENCRYPT", "USER_PROFILE_COND" };
+			DefaultResponse = "REDIRECT";
+			DefaultUrl = "http://ecarrier.claro.com.co/mc-lite";
+			DefaultTarget = "MC-LITE";
+		};
+		{
+			Condition = { priority = 100; source = "BROWSER_NOT_HTML";};
+			Sequence = { "ENCRYPT", "NOT_HTML_PORTAL_THROUGHPUT_CTRL" };
+			DefaultResponse = "NO_CONTENT";
+			--DefaultUrl = "http://ecarrier.claro.com.co/mc-lite";
+			DefaultTarget = "DISCARDED";
+		};
+		{
+			Condition = { priority = 100; source = "BROWSER_UNKNOWN";};
+			Sequence = { "ENCRYPT", "UNKNOWN_PORTAL_THROUGHPUT_CTRL" };
+			DefaultResponse = "NO_CONTENT";
+			--DefaultUrl = "http://ecarrier.claro.com.co/mc-lite";
+			DefaultTarget = "DISCARDED";
+		};
+		{
+			Condition = { priority = 100; source = "APP";};
+			Sequence = { "ENCRYPT", "APP_PORTAL_THROUGHPUT_CTRL" };
+			DefaultResponse = "NO_CONTENT";
+			--DefaultUrl = "http://ecarrier.claro.com.co/mc-lite";
+			DefaultTarget = "DISCARDED";
+		};
+		--{
+		--	Condition = { priority = 1000; };
+		--	Sequence = { "ENCRYPT" };
+		--	DefaultResponse = "REDIRECT";
+		--	DefaultUrl = "http://ecarrier.claro.com.co/mc-lite";
+		--	DefaultTarget = "MC-LITE";
+		--};
+		{
+			Condition = { priority = 100; source = "SMPP";};
+			Sequence = { "ENCRYPT", "REDIS_THROUGHPUT_CONDITION" };
+			DefaultResponse = "REDIRECT";
+			DefaultUrl = "http://ecarrier.claro.com.co/mc-lite";
+			DefaultTarget = "MC-LITE";
+		};
+
+
+	};
+
+	---------------
+	-- Blacklist --
+	---------------
+
+	-- Redis hostname blacklist
+	-- connection configuration
+
+	RedisBLActive = false;
+
+
+	---------------------------------------------------------------------------------------------
+	---------------------------------------------------------------------------------------------
+
+	-----------------------------------------
+	--------  Modules configuration  --------
+	-----------------------------------------
+
+	--------------------------
+	-- Throughput Controller --
+	--------------------------
+
+	-- Defines throughputCtrl seq elements configuration
+	-- Throughput types: RANDOM, USER_BASED
+	-- Range Init and End values between 0 and 100
+	-- Response values: REDIRECT, LOCATION_CAPTURE, NO_CONTENT
+	-- Target values: DISCARDED, FY_PORTAL, and BU defined values
+	-- Url values: url to redirect request, internal location or system html nginx html dir relative file path
+	-- Result: action result for the range
+
+	ThroughputController = {
+		
+		-- NUEVAS
+		WV_THROUGHPUT_CTRL = {
+			Type = "USER_BASED";
+			Ranges = {
+				{
+				    Init = 00;
+				    End = 99;
+				    ResponseType = "REDIRECT";
+                    Target = "MC-LITE";
+                    Url = "http://ecarrier.claro.com.co/mc-lite";
+                    Result = "";
+				};
+			};
+		};
+		ANDROID_THROUGHPUT_CTRL = {
+			Type = "USER_BASED";
+			Ranges = {
+				{
+				    Init = 00;
+				    End = 99;
+				    ResponseType = "REDIRECT";
+                    Target = "MICROSITE";
+                    Url = "http://ecarrier.claro.com.co/microsite";
+                    Result = "";
+				};
+			};
+		};
+		
+		PORTAL_THROUGHPUT_CTRL = {
+			Type = "USER_BASED";
+			Ranges = {
+				{
+				    Init = 00;
+				    End = 99;
+				    ResponseType = "REDIRECT";
+                    Target = "MC-LITE";
+                    Url = "http://ecarrier.claro.com.co/mc-lite";
+                    Result = "";
+				};
+			};
+		};
+		NOT_HTML_PORTAL_THROUGHPUT_CTRL = {
+			Type = "USER_BASED";
+			Ranges = {
+				{
+					Init = 00;
+					End = 99;
+                    ResponseType = "NO_CONTENT";
+                    Target = "DISCARDED";
+                    Result = "";
+				};
+			};
+		};
+		UNKNOWN_PORTAL_THROUGHPUT_CTRL = {
+			Type = "USER_BASED";
+			Ranges = {
+				{
+					Init = 00;
+					End = 99;
+                    ResponseType = "NO_CONTENT";
+                    Target = "DISCARDED";
+                    Result = "";
+				};
+			};
+		};
+		APP_PORTAL_THROUGHPUT_CTRL = {
+			Type = "USER_BASED";
+			Ranges = {
+				{
+					Init = 00;
+					End = 99;
+					ResponseType = "NO_CONTENT";
+					Target = "DISCARDED";
+					Result = "";
+				};
+			};
+		};
+		WHITELIST_THROUGHPUT_CTRL = {
+			Type = "USER_BASED";
+			Ranges = {
+				{
+					Init = 00;
+					End = 99;
+                    ResponseType = "REDIRECT";
+                    Target = "WHITELIST";
+                    Url = "http://ecarrier.claro.com.co/microsite/?source=MOBISITELITE&s=2";
+                    Result = "";
+				};
+			};
+		};
+
+		WHITELIST_2_THROUGHPUT_CTRL = {
+			Type = "USER_BASED";
+			Ranges = {
+				{
+					Init = 00;
+					End = 99;
+                    ResponseType = "REDIRECT";
+                    Target = "WHITELIST_2";
+                    Url = "http://ecarrier.claro.com.co/microsite/?source=MOBISITELITE&s=3";
+                    Result = "";
+				};
+			};
+		};
+
+		REDIS_THROUGHPUT_CONDITION = {
+			Type = "USER_BASED";
+			Ranges = {
+				{
+					Init = 00;
+					End = 20;
+					ResponseType = "NO_CONTENT";
+					Target = "DISCARDED";
+					Result = "smppredis_a";
+				};
+
+				{
+					Init = 20;
+					End = 40;
+					ResponseType = "NO_CONTENT";
+					Target = "DISCARDED";
+					Result = "smppredis_b";
+				};
+
+				{
+					Init = 40;
+					End = 60;
+					ResponseType = "NO_CONTENT";
+					Target = "DISCARDED";
+					Result = "smppredis_c";
+				};
+
+				{
+					Init = 60;
+					End = 80;
+					ResponseType = "NO_CONTENT";
+					Target = "DISCARDED";
+					Result = "smppredis_d";
+				};
+
+				{
+					Init = 80;
+					End = 99;
+					ResponseType = "NO_CONTENT";
+					Target = "DISCARDED";
+					Result = "smppredis_e";
+				};
+			};
+		};
+
+-- Condition to pass traffic from APP to Redis for Notification Buffer
+
+		APP_PORTAL_THROUGHPUT_CONDITION = {
+			Type = "USER_BASED";
+			Ranges = {
+				{
+					Init = 00;
+					End = 01;
+					ResponseType = "LOCATION_CAPTURE";
+					Url = "/files/index.html";
+					Target = "FY_PORTAL";
+					Result = "appredis_a";
+				};
+			};
+		};
+
+
+
+	};
+
+	--------------------------
+	-- User Profiling Rules --
+	--------------------------
+
+	UserRules = {
+
+		-- Rules definition
+
+		USER_PROFILE_COND = {
+			{
+				Priority = 100;
+				Conditions = {
+					whitelist = { type = "REDIS"; value = "2"; op = "="; dtype = "string"};
+				};
+				--ResponseType = "LOCATION_CAPTURE";
+				--Url = "/files/index.html";
+				--Target = "FY_PORTAL";
+				Result = "whitelist_2";
+			};
+
+			{
+				Priority = 200;
+				Conditions = {
+					whitelist = { type = "REDIS"; value = "1"; op = "="; dtype = "string"};
+				};
+				--ResponseType = "LOCATION_CAPTURE";
+				--Url = "/files/index.html";
+				--Target = "FY_PORTAL";
+				Result = "whitelist";
+			};
+
+			{
+				Priority = 300;
+				Conditions = {};
+				Result = "no_whitelist";
+			};
+		};
+	};
+
+	--------------------------
+	-- Host Profiling Rules --
+	--------------------------
+
+	HostRules = {
+
+		-- Rules definition
+
+--		HOST_PROFILE_COND = {}
+	};
+
+	---------------------------
+	-- External Redis Action --
+	---------------------------
+
+	ExternalRedisAction = {
+
+		-- External actions definition
+
+
+		REDIS_APP_ACTION_A = {
+
+			-- Impacts
+
+			ImpactNotActive = true;
+			ImpactExpireSecs = 86400;
+
+			ImpactConn = {
+				Hosts = { "<%=@odatos_redis_imp_a_ip%>" };
+				Port = <%=@odatos_redis_imp_port%>;
+				ConnTimeout = 500;
+				ConnIdleTimeout = 60000;
+				ConnPoolSize = 1000;
+				Balancer = "USER_BASED";
+			};
+
+			-- Redis push config
+
+			RedisKey = "SIRIUS:NSC_OperCallAttempts";
+
+			PushConn = {
+				Hosts = { "<%=@odatos_redis_notifications_ip%>" };
+				Port = <%=@odatos_redis_notifications_port%>;
+				ConnTimeout = 500;
+				ConnIdleTimeout = 60000;
+				ConnPoolSize = 1000;
+				Balancer = "ROUND_ROBIN";
+			};
+
+			AttemptData = {
+				cerId = { value = "%s"; type = "UUID"; };
+				nA = { value = "%s"; type = "PARAM"; key = "recievedMsisdn"; };
+				type = { value = "APP" };
+				date = { value = "%s"; type = "NOW"; };
+			};
+		};
+
+		REDIS_ACTION_A = {
+
+			-- Impacts
+
+			ImpactNotActive = <%=@odatos_redis_imp_a_notactive%>;
+			ImpactExpireSecs = <%=@odatos_redis_imp_a_expiresec%>;
+
+			ImpactConn = {
+				Hosts = { "<%=@odatos_redis_imp_a_ip%>" };
+				Port = <%=@odatos_redis_imp_port%>;
+				ConnTimeout = 500;
+				ConnIdleTimeout = 60000;
+				ConnPoolSize = 1000;
+				Balancer = "USER_BASED";
+			};
+
+			-- Redis push config
+
+			RedisKey = "SIRIUS:NSC_OperCallAttempts";
+
+			PushConn = {
+				Hosts = { "<%=@odatos_redis_notifications_ip%>" };
+				Port = <%=@odatos_redis_notifications_port%>;
+				ConnTimeout = 500;
+				ConnIdleTimeout = 60000;
+				ConnPoolSize = 1000;
+				Balancer = "ROUND_ROBIN";
+			};
+
+			AttemptData = {
+				cerId = { value = "%s"; type = "PARAM"; key = "uuidCer"; };
+				nA = { value = "%s"; type = "PARAM"; key = "recievedMsisdn"; };
+				saldoMain = { value = "%s"; type = "PARAM"; key = "mainBalance"; };
+				type = { value = "%s"; type = "PARAM"; key = "notificationType"; };
+				date = { value = "%s"; type = "NOW"; };
+				ratingGroup = { value = "%s"; type = "PARAM"; key = "rating"; };
+				serviceId = { value = "%s"; type = "PARAM"; key = "identifier"; };
+				serviceClass = { value = "%s"; type = "PARAM"; key = "sClass"; };
+
+ 			};
+		};
+
+		REDIS_ACTION_B = {
+
+			-- Impacts
+
+			ImpactNotActive = <%=@odatos_redis_imp_b_notactive%>;
+			ImpactExpireSecs = <%=@odatos_redis_imp_b_expiresec%>;
+
+			ImpactConn = {
+				Hosts = { "<%=@odatos_redis_imp_b_ip%>" };
+				Port = <%=@odatos_redis_imp_port%>;
+				ConnTimeout = 500;
+				ConnIdleTimeout = 60000;
+				ConnPoolSize = 1000;
+				Balancer = "USER_BASED";
+			};
+
+			-- Redis push config
+
+			RedisKey = "SIRIUS:NSC_OperCallAttempts";
+
+			PushConn = {
+				Hosts = { "<%=@odatos_redis_notifications_ip%>" };
+				Port = <%=@odatos_redis_notifications_port%>;
+				ConnTimeout = 500;
+				ConnIdleTimeout = 60000;
+				ConnPoolSize = 1000;
+				Balancer = "ROUND_ROBIN";
+			};
+
+			AttemptData = {
+				cerId = { value = "%s"; type = "PARAM"; key = "uuidCer"; };
+				nA = { value = "%s"; type = "PARAM"; key = "recievedMsisdn"; };
+				saldoMain = { value = "%s"; type = "PARAM"; key = "mainBalance"; };
+				type = { value = "%s"; type = "PARAM"; key = "notificationType"; };
+				date = { value = "%s"; type = "NOW"; };
+				ratingGroup = { value = "%s"; type = "PARAM"; key = "rating"; };
+				serviceId = { value = "%s"; type = "PARAM"; key = "identifier"; };
+				serviceClass = { value = "%s"; type = "PARAM"; key = "sClass"; };
+
+ 			};
+		};
+
+		REDIS_ACTION_C = {
+
+			-- Impacts
+
+			ImpactNotActive = <%=@odatos_redis_imp_c_notactive%>;
+			ImpactExpireSecs = <%=@odatos_redis_imp_c_expiresec%>;
+
+			ImpactConn = {
+				Hosts = { "<%=@odatos_redis_imp_c_ip%>" };
+				Port = <%=@odatos_redis_imp_port%>;
+				ConnTimeout = 500;
+				ConnIdleTimeout = 60000;
+				ConnPoolSize = 1000;
+				Balancer = "USER_BASED";
+			};
+
+			-- Redis push config
+
+			RedisKey = "SIRIUS:NSC_OperCallAttempts";
+
+			PushConn = {
+				Hosts = { "<%=@odatos_redis_notifications_ip%>" };
+				Port = <%=@odatos_redis_notifications_port%>;
+				ConnTimeout = 500;
+				ConnIdleTimeout = 60000;
+				ConnPoolSize = 1000;
+				Balancer = "ROUND_ROBIN";
+			};
+
+			AttemptData = {
+				cerId = { value = "%s"; type = "PARAM"; key = "uuidCer"; };
+				nA = { value = "%s"; type = "PARAM"; key = "recievedMsisdn"; };
+				saldoMain = { value = "%s"; type = "PARAM"; key = "mainBalance"; };
+				type = { value = "%s"; type = "PARAM"; key = "notificationType"; };
+				date = { value = "%s"; type = "NOW"; };
+				ratingGroup = { value = "%s"; type = "PARAM"; key = "rating"; };
+				serviceId = { value = "%s"; type = "PARAM"; key = "identifier"; };
+				serviceClass = { value = "%s"; type = "PARAM"; key = "sClass"; };
+
+			};
+		};
+
+		REDIS_ACTION_D = {
+
+			-- Impacts
+
+			ImpactNotActive = <%=@odatos_redis_imp_d_notactive%>;
+			ImpactExpireSecs = <%=@odatos_redis_imp_d_expiresec%>;
+
+			ImpactConn = {
+				Hosts = { "<%=@odatos_redis_imp_d_ip%>" };
+				Port = <%=@odatos_redis_imp_port%>;
+				ConnTimeout = 500;
+				ConnIdleTimeout = 60000;
+				ConnPoolSize = 1000;
+				Balancer = "USER_BASED";
+			};
+
+			-- Redis push config
+
+			RedisKey = "SIRIUS:NSC_OperCallAttempts";
+
+			PushConn = {
+				Hosts = { "<%=@odatos_redis_notifications_ip%>" };
+				Port = <%=@odatos_redis_notifications_port%>;
+				ConnTimeout = 500;
+				ConnIdleTimeout = 60000;
+				ConnPoolSize = 1000;
+				Balancer = "ROUND_ROBIN";
+			};
+
+			AttemptData = {
+				cerId = { value = "%s"; type = "PARAM"; key = "uuidCer"; };
+				nA = { value = "%s"; type = "PARAM"; key = "recievedMsisdn"; };
+				saldoMain = { value = "%s"; type = "PARAM"; key = "mainBalance"; };
+				type = { value = "%s"; type = "PARAM"; key = "notificationType"; };
+				date = { value = "%s"; type = "NOW"; };
+				ratingGroup = { value = "%s"; type = "PARAM"; key = "rating"; };
+				serviceId = { value = "%s"; type = "PARAM"; key = "identifier"; };
+				serviceClass = { value = "%s"; type = "PARAM"; key = "sClass"; };
+
+			};
+		};
+
+		REDIS_ACTION_E = {
+
+			-- Impacts
+
+			ImpactNotActive = <%=@odatos_redis_imp_e_notactive%>;
+			ImpactExpireSecs = <%=@odatos_redis_imp_e_expiresec%>;
+
+			ImpactConn = {
+				Hosts = { "<%=@odatos_redis_imp_e_ip%>" };
+				Port = <%=@odatos_redis_imp_port%>;
+				ConnTimeout = 500;
+				ConnIdleTimeout = 60000;
+				ConnPoolSize = 1000;
+				Balancer = "USER_BASED";
+			};
+
+			-- Redis push config
+
+			RedisKey = "SIRIUS:NSC_OperCallAttempts";
+
+			PushConn = {
+				Hosts = { "<%=@odatos_redis_notifications_ip%>" };
+				Port = <%=@odatos_redis_notifications_port%>;
+				ConnTimeout = 500;
+				ConnIdleTimeout = 60000;
+				ConnPoolSize = 1000;
+				Balancer = "ROUND_ROBIN";
+			};
+
+			AttemptData = {
+				cerId = { value = "%s"; type = "PARAM"; key = "uuidCer"; };
+				nA = { value = "%s"; type = "PARAM"; key = "recievedMsisdn"; };
+				saldoMain = { value = "%s"; type = "PARAM"; key = "mainBalance"; };
+				type = { value = "%s"; type = "PARAM"; key = "notificationType"; };
+				date = { value = "%s"; type = "NOW"; };
+				ratingGroup = { value = "%s"; type = "PARAM"; key = "rating"; };
+				serviceId = { value = "%s"; type = "PARAM"; key = "identifier"; };
+				serviceClass = { value = "%s"; type = "PARAM"; key = "sClass"; };
+
+			};
+		};
+
+	};
+
+	-------------
+	-- Decrypt --
+	-------------
+
+	Decrypt = {
+		DefaultMethod = "rsaDecrypt";
+	};
+
+	------------
+	-- Crypto --
+	------------
+
+	-- AES encryption hexadecimal key
+
+	AESKey = "<%= @encryption_key %>";
+
+	-- RSA private key
+
+	RSAPrivateKey = "";
+
+}
+
+return Config
