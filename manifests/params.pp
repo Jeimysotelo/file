@@ -4,5 +4,5 @@ class change_plan_frontend::params {
     $cdr_dir = "${base_dir_cdr}/cdr"
     $base_dir = "/opt/fonyou"
     $changeplan_base_uri1 = hiera('changeplan.base_uri1')
-    $changeplan_base_uri2 = "cambiatupladev"
+    $changeplan_base_uri2 = "cambiatuplandev"
 }
