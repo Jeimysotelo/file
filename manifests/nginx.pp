@@ -54,7 +54,7 @@ define change_plan_frontend::nginx(
         use_default_location => false,
     }
 
-    nginx::resource::location { "${changeplan_base_uri2}":
+  ::nginx::resource::location { "${changeplan_base_uri2}":
     ensure              => present,
     ssl                 => false,
     server              => "${domain_name}",
@@ -66,12 +66,12 @@ define change_plan_frontend::nginx(
     }
   }
 
-  nginx::resource::location { "${changeplan_base_uri1}":
-  ensure              => present,
-  ssl                 => false,
-  server              => "${domain_name}",
-  location            => "/${changeplan_base_uri1}",
-  location_custom_cfg_append => {
+  ::nginx::resource::location { "${changeplan_base_uri1}":
+    ensure              => present,
+    ssl                 => false,
+    server              => "${domain_name}",
+    location            => "/${changeplan_base_uri1}",
+    location_custom_cfg_append => {
     'alias' => '/usr/share/nginx/html/;',
     'if' => '($http_x_forwarded_proto = \'http\'){
       rewrite ^ http://ecarrier.claro.com.co/changeplan/api/authentication;
@@ -80,12 +80,12 @@ define change_plan_frontend::nginx(
     }
   }
 
-  nginx::resource::location { "${changeplan_base_uri1}/home":
-  ensure          => present,
-  ssl             => false,
-  server          => "${domain_name}",
-  location        => "/${changeplan_base_uri1}/home",
-  location_cfg_append => { 'rewrite' => "^ https://${domain_name}/${changeplan_base_uri1}/ permanent" },
+  ::nginx::resource::location { "${changeplan_base_uri1}/home":
+    ensure          => present,
+    ssl             => false,
+    server          => "${domain_name}",
+    location        => "/${changeplan_base_uri1}/home",
+    location_cfg_append => { 'rewrite' => "^ https://${domain_name}/${changeplan_base_uri1}/ permanent" },
   }
 
 }
