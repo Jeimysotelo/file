@@ -65,5 +65,5 @@ class change_plan_frontend::install {
     ensure   => 'installed',
   }->
 
-  changeplan_frontend::luarocks {['luagcrypt', 'net-url', 'lua-resty-rsa']:}
+  change_plan_frontend::luarocks {['luagcrypt', 'net-url', 'lua-resty-rsa']:}
 }
