@@ -15,7 +15,7 @@ class change_plan_frontend::install {
   }->
 
   file { '/lib/systemd/system/nginx.service':
-    content => template('changeplan_frontend/nginx.systemd.erb'),
+    content => template('change_plan_frontend/nginx.systemd.erb'),
     notify  => [
       Class['daemon::systemd_daemon_reload'],
       Service['nginx'],
