@@ -57,8 +57,8 @@ define change_plan_frontend::nginx(
     nginx::resource::location { "${changeplan_base_uri2}":
       ensure              => present,
       ssl                 => false,
-      server              => ${domain_name},
-      location            => "~* ^/${changeplan_base_uri2}",
+      server              => "${domain_name}",
+      location            => "~* ^/\${changeplan_base_uri2}",
       raw_prepend => [
           "set \$destination 'http://ecarrier.claro.com.co/changeplan/api/authentication';",
           "default_type 'text/html';",
@@ -67,9 +67,9 @@ define change_plan_frontend::nginx(
       ],
     }
 
-    nginx::resource::location { "/${changeplan_base_uri1}/event":
+    nginx::resource::location { "/${changeplan_base_uri2}/event":
         ensure                => present,
-        location              => "/${changeplan_base_uri1}/event",
+        location              => "/${changeplan_base_uri2}/event",
         server                => "${domain_name}",
         raw_prepend           => ["default_type 'text/html';",
                 'content_by_lua_file /usr/local/openresty/scripts/events.lua;',
