@@ -3,19 +3,55 @@ define change_plan_frontend::nginx(
 ) {
     include change_plan_frontend::params
 
-    nginx::resource::server { 'ecarrier.claro.com.co':
-      www_root    => '/usr/share/nginx/html/',
-      raw_prepend => [
-          'set_real_ip_from  130.211.0.0/16;',
-          'set_real_ip_from  35.186.229.79;',
-          'real_ip_header    X-Forwarded-For;',
-          'real_ip_recursive on;',
-      ],
-      error_pages => {
-        403 =>  '/forbidden.html',
-      },
-      #include_files => ['allowed_ip_ranges.conf'],
-      use_default_location => false,
+    nginx::resource::server {
+        "${domain_name}": www_root => '/usr/share/nginx/html/files',
+        raw_prepend => [
+            'set_real_ip_from  130.211.0.0/16;',
+            'set_real_ip_from  35.186.229.79;',
+            'real_ip_header    X-Forwarded-For;',
+            'real_ip_recursive on;',
+            '#set vars to short_routes-cdr',
+            'set $x_msisdn         \'-\';',
+            'set $x_agente         \'-\';',
+            'set $x_profile        \'-\';',
+            'set $x_roaming        \'-\';',
+            'set $x_imsi           \'-\';',
+            'set $x_headers        \'-\';',
+            'set $x_session        \'-\';',
+            'set $x_returnurl      \'-\';',
+            'set $x_trafic_type    \'-\';',
+            'set $x_is_browser     \'0\';',
+            'set $x_is_app         \'0\';',
+            'set $x_is_blacklist   \'0\';',
+            '#set vars to short_routes-cdr',
+            'set $x_back_reply     \'-\';',
+            'set $x_response_code  \'-\';',
+            'set $x_status_user    \'-\';',
+            'set $x_califica       \'-\';',
+            'set $x_segmento       \'-\';',
+            'set $x_adm_monto      \'-\';',
+            '# Event DDR',
+            'set $ddr_evt_uuid \'\';',
+            'set $ddr_evt_msisdn \'\';',
+            'set $ddr_evt_user_agent \'\';',
+            'set $ddr_evt_source \'\';',
+            'set $ddr_evt_event_class \'\';',
+            'set $ddr_evt_event \'\';',
+            'set $ddr_evt_target \'\';',
+            'set $ddr_evt_target_url \'\';',
+            'set $ddr_evt_action \'\';',
+            'set $ddr_evt_requested_url \'\';',
+            'set $ddr_evt_response_code \'\';',
+            'add_header X-Frame-Options "SAMEORIGIN";',
+            'add_header X-Content-Type-Options nosniff;',
+            'add_header X-XSS-Protection "1; mode=block";',
+        ],
+        error_pages => {
+            403 => '/forbidden.html',
+        },
+        #include_files => ['allowed_ip_ranges.conf'],
+
+        use_default_location => false,
     }
 
     nginx::resource::location { "cambiatuplan":
