@@ -1,7 +1,7 @@
 class change_plan_frontend::files {
    $source_base = "puppet:///modules/${module_name}"
    ensure_resource('file', ['/usr/share/nginx',],{'ensure' => 'directory'})
-   
+
    file { '/usr/share/nginx/html/':
      ensure  => directory,
      source  => "${source_base}/html",
@@ -14,15 +14,31 @@ class change_plan_frontend::files {
      seltype => 'httpd_sys_content_t',
    }
 
-   file { '/usr/share/nginx/modules':
+   file { '/usr/local/openresty/scripts':
      ensure  => directory,
-     source  => "${source_base}/modules",
+     source  => "${source_base}/scripts",
+     purge   => true,
+     recurse => true,
+     owner   => 'nginx',
+     group   => 'nginx',
+     mode    => '0755',
+     #require => File['/usr/local/openresty'],
+     notify  => [
+       Service['nginx'],
+     ],
+   }
+
+   file { '/usr/local/lib/lua':
+     ensure  => directory,
+     source  => "${source_base}/lua",
      purge   => true,
      recurse => true,
      owner   => 'nginx',
      group   => 'nginx',
      mode    => '0644',
-     seluser => 'system_u',
-     seltype => 'httpd_sys_content_t',
+     #require => File['/usr/local/openresty'],
+     notify  => [
+       Service['nginx'],
+     ],
    }
 }
