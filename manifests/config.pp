@@ -4,7 +4,7 @@ class change_plan_frontend::config inherits change_plan_frontend::params {
     domain_name => 'ecarrier.claro.com.co',
   }
 
-  file { "${base_dir}/nginx_hourly_CDR_rotate.sh":
+  file { "${scripts_dir}/nginx_hourly_CDR_rotate.sh":
     content => template("${module_name}/nginx_hourly_CDR_rotate.sh.erb"),
     owner   => 'root',
     group   => 'root',
@@ -12,11 +12,11 @@ class change_plan_frontend::config inherits change_plan_frontend::params {
   }
 
   cron { 'change_plan ddr hourly rotate':
-    command => "${base_dir}/nginx_hourly_CDR_rotate.sh",
+    command => "${scripts_dir}/nginx_hourly_CDR_rotate.sh",
     user    => 'root',
     hour    => '*',
     minute  => '*/10',
-    require => File["${base_dir}/nginx_hourly_CDR_rotate.sh"],
+    require => File["${scripts_dir}/scripts/nginx_hourly_CDR_rotate.sh"],
   }
 
   cron { 'change_plan ddr remove oldies':
@@ -24,7 +24,7 @@ class change_plan_frontend::config inherits change_plan_frontend::params {
     user    => 'root',
     hour    => '2',
     minute  => '0',
-    require => File["${base_dir}/nginx_hourly_CDR_rotate.sh"],
+    require => File["${scripts_dir}/nginx_hourly_CDR_rotate.sh"],
   }
 
   cron { 'change_plan log compress oldies':
@@ -32,7 +32,7 @@ class change_plan_frontend::config inherits change_plan_frontend::params {
     user    => 'root',
     hour    => '2',
     minute  => '0',
-    require => File["${base_dir}/nginx_hourly_CDR_rotate.sh"],
+    require => File["${scripts_dir}/nginx_hourly_CDR_rotate.sh"],
   }
 
   cron { 'change_plan log remove oldies':
@@ -40,7 +40,7 @@ class change_plan_frontend::config inherits change_plan_frontend::params {
     user    => 'root',
     hour    => '2',
     minute  => '0',
-    require => File["${base_dir}/nginx_hourly_CDR_rotate.sh"],
+    require => File["${scripts_dir}/nginx_hourly_CDR_rotate.sh"],
   }
 
 }
