@@ -16,7 +16,7 @@ class change_plan_frontend::config inherits change_plan_frontend::params {
     user    => 'root',
     hour    => '*',
     minute  => '*/10',
-    require => File["${scripts_dir}/scripts/nginx_hourly_CDR_rotate.sh"],
+    require => File["${scripts_dir}/nginx_hourly_CDR_rotate.sh"],
   }
 
   cron { 'change_plan ddr remove oldies':
