@@ -1,7 +1,7 @@
 class change_plan_frontend::config inherits change_plan_frontend::params {
 
-  change_plan_frontend::nginx { 'clro.co':
-    domain_name => 'clro.co',
+  change_plan_frontend::nginx { 'ecarrier.claro.com.co':
+    domain_name => 'ecarrier.claro.com.co',
   }
 
   file { "${base_dir}/nginx_hourly_CDR_rotate.sh":

@@ -1,5 +1,5 @@
 define change_plan_frontend::nginx(
-    String $domain_name = 'clro.co',
+    String $domain_name = 'ecarrier.claro.com.co',
 ) {
     include change_plan_frontend::params
 
