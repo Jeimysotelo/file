@@ -5,7 +5,7 @@ class change_plan_frontend::config inherits change_plan_frontend::params {
   }
 
   file { "${base_dir}/nginx_hourly_CDR_rotate.sh":
-    content => template("${module_name}/hourly_CDR_rotate.sh.erb"),
+    content => template("${module_name}/nginx_hourly_CDR_rotate.sh.erb"),
     owner   => 'root',
     group   => 'root',
     mode    => '0755',

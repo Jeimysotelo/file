@@ -27,15 +27,11 @@ for TEMPLATE in $CDRS; do
   /bin/gzip "${LOGBASENAME}.access.${TEMPLATE}.cdr-${HOST}-${HOUR}";
 done
 for TEMPLATE in $CDRS; do
-#<<<<<<< HEAD:files/hourly_CDR_rotate.sh
- # /bin/gsutil mv "${LOGBASENAME}.access.${TEMPLATE}.cdr-${HOST}-${HOUR_SHORT}*.gz" "gs://sirius_odatos_eu/cdr/front_end/${TEMPLATE}/$(date +"%Y/%m/%d")/";
-#=======
 <% if @environment == "development" -%>
   /bin/gsutil mv "${LOGBASENAME}.access.${TEMPLATE}.cdr-${HOST}-${HOUR_SHORT}*.gz" "gs://sirius_odatos_dev/cdr/front_end/${TEMPLATE}/$(date +"%Y/%m/%d")/";
 <% else -%>
   /bin/gsutil mv "${LOGBASENAME}.access.${TEMPLATE}.cdr-${HOST}-${HOUR_SHORT}*.gz" "gs://sirius_odatos_eu/cdr/front_end/${TEMPLATE}/$(date +"%Y/%m/%d")/";
 <% end -%>
-#>>>>>>> staging:templates/hourly_CDR_rotate.sh.erb
 done
 
 for TEMPLATE in $LOGS; do
