@@ -4,7 +4,7 @@ define change_plan_frontend::nginx(
     include change_plan_frontend::params
 
     nginx::resource::server {
-        "${domain_name}": www_root => '/usr/share/nginx/html/files',
+        "${domain_name}": www_root => '/usr/share/nginx/html/',
         raw_prepend => [
             'set_real_ip_from  130.211.0.0/16;',
             'set_real_ip_from  35.186.229.79;',
