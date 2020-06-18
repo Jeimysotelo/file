@@ -56,7 +56,7 @@ define change_plan_frontend::nginx(
         use_default_location => false,
     }
 
-    nginx::resource::location { "cambiatuplan":
+    nginx::resource::location { "${changeplan_base_uri2}":
       ensure              => present,
       ssl                 => false,
       server              => "${domain_name}",
