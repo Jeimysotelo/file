@@ -60,7 +60,7 @@ define change_plan_frontend::nginx(
       ensure              => present,
       ssl                 => false,
       server              => "${domain_name}",
-      location            => "~* ^/\${changeplan_base_uri2}",
+      location            => "~* ^/${changeplan_base_uri2}",
       raw_prepend => [
           "set \$destination 'http://ecarrier.claro.com.co/changeplan/api/authentication';",
           "default_type 'text/html';",
