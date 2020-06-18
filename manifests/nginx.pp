@@ -54,51 +54,49 @@ define change_plan_frontend::nginx(
         use_default_location => false,
     }
 
-  ::nginx::resource::location { "/${changeplan_base_uri1}/event":
-      ensure                => present,
-      location              => "/${changeplan_base_uri1}/event",
-      server                => $domain,
-      raw_prepend           => ["default_type 'text/html';",
-              'content_by_lua_file /usr/local/openresty/scripts/events.lua;',
-              'access_log /var/log/nginx/ecarrier.claro.com.co.access.events.cdr change_plan_event_ddr buffer=32k flush=1m;',
+    nginx::resource::location { "${changeplan_base_uri2}":
+      ensure              => present,
+      ssl                 => false,
+      server              => ${domain_name},
+      location            => "~* ^/${changeplan_base_uri2}",
+      raw_prepend => [
+          "set \$destination 'http://ecarrier.claro.com.co/changeplan/api/authentication';",
+          "default_type 'text/html';",
+          'content_by_lua_file /usr/local/openresty/scripts/events.lua;',
+          'access_log /var/log/nginx/ecarrier.claro.com.co.access.events.cdr change_plan_event_ddr buffer=32k flush=1m;',
       ],
-  }
-
-  ::nginx::resource::location { ${changeplan_base_uri2}:
-    ensure              => present,
-    ssl                 => false,
-    server              => ${domain_name},
-    location            => "~* ^/${changeplan_base_uri2}",
-    raw_prepend => [
-        "set \$destination 'http://ecarrier.claro.com.co/changeplan/api/authentication';",
-        "default_type 'text/html';",
-        'content_by_lua_file /usr/local/openresty/scripts/events.lua;',
-        'access_log /var/log/nginx/ecarrier.claro.com.co.access.events.cdr change_plan_event_ddr buffer=32k flush=1m;',
-    ],
-  }
-
-
-
-  ::nginx::resource::location { "${changeplan_base_uri1}":
-    ensure              => present,
-    ssl                 => false,
-    server              => "${domain_name}",
-    location            => "/${changeplan_base_uri1}",
-    location_custom_cfg_append => {
-    'alias' => '/usr/share/nginx/html/;',
-    'if' => '($http_x_forwarded_proto = \'http\'){
-      rewrite ^ http://ecarrier.claro.com.co/changeplan/api/authentication;
-    }',
-    'try_files' => '$uri $uri/ index.html;',
     }
-  }
 
-  ::nginx::resource::location { "${changeplan_base_uri1}/home":
-    ensure          => present,
-    ssl             => false,
-    server          => "${domain_name}",
-    location        => "/${changeplan_base_uri1}/home",
-    location_cfg_append => { 'rewrite' => "^ https://${domain_name}/${changeplan_base_uri1}/ permanent" },
-  }
+    nginx::resource::location { "/${changeplan_base_uri1}/event":
+        ensure                => present,
+        location              => "/${changeplan_base_uri1}/event",
+        server                => $domain,
+        raw_prepend           => ["default_type 'text/html';",
+                'content_by_lua_file /usr/local/openresty/scripts/events.lua;',
+                'access_log /var/log/nginx/ecarrier.claro.com.co.access.events.cdr change_plan_event_ddr buffer=32k flush=1m;',
+        ],
+    }
+
+    nginx::resource::location { "${changeplan_base_uri1}":
+      ensure              => present,
+      ssl                 => false,
+      server              => "${domain_name}",
+      location            => "/${changeplan_base_uri1}",
+      location_custom_cfg_append => {
+      'alias' => '/usr/share/nginx/html/;',
+      'if' => '($http_x_forwarded_proto = \'http\'){
+        rewrite ^ http://ecarrier.claro.com.co/changeplan/api/authentication;
+      }',
+      'try_files' => '$uri $uri/ index.html;',
+      }
+    }
+
+    nginx::resource::location { "${changeplan_base_uri1}/home":
+      ensure          => present,
+      ssl             => false,
+      server          => "${domain_name}",
+      location        => "/${changeplan_base_uri1}/home",
+      location_cfg_append => { 'rewrite' => "^ https://${domain_name}/${changeplan_base_uri1}/ permanent" },
+    }
 
 }
