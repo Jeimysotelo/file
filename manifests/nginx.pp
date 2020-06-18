@@ -70,7 +70,7 @@ define change_plan_frontend::nginx(
     nginx::resource::location { "/${changeplan_base_uri1}/event":
         ensure                => present,
         location              => "/${changeplan_base_uri1}/event",
-        server                => $domain,
+        server                => "${domain_name}",
         raw_prepend           => ["default_type 'text/html';",
                 'content_by_lua_file /usr/local/openresty/scripts/events.lua;',
                 'access_log /var/log/nginx/ecarrier.claro.com.co.access.events.cdr change_plan_event_ddr buffer=32k flush=1m;',
