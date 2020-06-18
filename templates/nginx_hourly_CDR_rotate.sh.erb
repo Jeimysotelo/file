@@ -29,7 +29,7 @@ for TEMPLATE in $CDRS; do
   /bin/gzip "${LOGBASENAME_CDR}.access.${TEMPLATE}.cdr-${HOST}-${HOUR}";
 done
 for TEMPLATE in $CDRS; do
-  /bin/gsutil cp "${LOGBASENAME_CDR}.access.${TEMPLATE}.cdr-${HOST}-${HOUR_SHORT}*.gz" "gs://sirius_changeplan/cdr/front_end/${TEMPLATE}/$(date +"%Y/%m/%d")/";
+  /bin/gsutil cp "${LOGBASENAME_CDR}.access.${TEMPLATE}.cdr-${HOST}-${HOUR_SHORT}*.gz" "gs://sirius_acortador_eu/cdr/front_end/${TEMPLATE}/$(date +"%Y/%m/%d")/";
 done
 
 for TEMPLATE in $LOGS; do
