@@ -2,6 +2,8 @@ define change_plan_frontend::nginx(
     String $domain_name = 'ecarrier.claro.com.co',
 ) {
     include change_plan_frontend::params
+    $changeplan_base_uri1 = lookup('changeplan.base_uri1')
+    $changeplan_base_uri2 = lookup('changeplan.base_uri2')
 
     nginx::resource::server {
         "${domain_name}": www_root => '/usr/share/nginx/html/',
