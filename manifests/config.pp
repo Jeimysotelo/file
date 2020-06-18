@@ -1,53 +1,46 @@
 class change_plan_frontend::config inherits change_plan_frontend::params {
-    
 
-  nginx::resource::server { 'ecarrier.claro.com.co':
-    www_root    => '/usr/share/nginx/html/',
-    raw_prepend => [
-        'set_real_ip_from  130.211.0.0/16;',
-        'set_real_ip_from  35.186.229.79;',
-        'real_ip_header    X-Forwarded-For;',
-        'real_ip_recursive on;',
-    ],
-    error_pages => {
-      403 =>  '/forbidden.html',
-    },
-    #include_files => ['allowed_ip_ranges.conf'],
-    use_default_location => false,
+  change_plan_frontend::nginx { 'clro.co':
+    domain_name => 'clro.co',
   }
 
-    nginx::resource::location { "cambiatuplan":
-    ensure              => present,
-    ssl                 => false,
-    server              => 'ecarrier.claro.com.co',
-    location            => '~* ^/cambiatuplan',
-    location_custom_cfg_append => {
-      'if' => '($http_x_forwarded_proto = \'http\'){
-        rewrite ^ http://ecarrier.claro.com.co/changeplan/api/authentication;
-      }'
-    }
-  } 
-
-  nginx::resource::location { "changeplan":
-  ensure              => present,
-  ssl                 => false,
-  server              => 'ecarrier.claro.com.co',
-  location            => '/changeplan',
-  location_custom_cfg_append => {
-    'alias' => '/usr/share/nginx/html/;',
-    'if' => '($http_x_forwarded_proto = \'http\'){
-      rewrite ^ http://ecarrier.claro.com.co/changeplan/api/authentication;
-    }',
-    'try_files' => '$uri $uri/ index.html;',
-    }
+  file { "${base_dir}/nginx_hourly_CDR_rotate.sh":
+    content => template("${module_name}/hourly_CDR_rotate.sh.erb"),
+    owner   => 'root',
+    group   => 'root',
+    mode    => '0755',
   }
 
-    nginx::resource::location { "changeplan/home":
-    ensure          => present,
-    ssl             => false,
-    server          => 'ecarrier.claro.com.co',
-    location        => '/changeplan/home',
-    location_cfg_append => { 'rewrite' => '^ https://ecarrier.claro.com.co/changeplan/ permanent' },
+  cron { 'change_plan ddr hourly rotate':
+    command => "${base_dir}/nginx_hourly_CDR_rotate.sh",
+    user    => 'root',
+    hour    => '*',
+    minute  => '*/10',
+    require => File["${base_dir}/nginx_hourly_CDR_rotate.sh"],
+  }
+
+  cron { 'change_plan ddr remove oldies':
+    command => "/bin/find /var/log/nginx -type f -mtime +3 -name '*.gz' -delete;",
+    user    => 'root',
+    hour    => '2',
+    minute  => '0',
+    require => File["${base_dir}/nginx_hourly_CDR_rotate.sh"],
+  }
+
+  cron { 'change_plan log compress oldies':
+    command => "/bin/find /var/log/nginx_hourly_CDR_rotate*.log -mtime +1 -exec gzip {} \;",
+    user    => 'root',
+    hour    => '2',
+    minute  => '0',
+    require => File["${base_dir}/nginx_hourly_CDR_rotate.sh"],
+  }
+
+  cron { 'change_plan log remove oldies':
+    command => "/bin/find /var/log/nginx_hourly_CDR_rotate*.gz -type f -mtime +3 -name '*.gz' -delete;",
+    user    => 'root',
+    hour    => '2',
+    minute  => '0',
+    require => File["${base_dir}/nginx_hourly_CDR_rotate.sh"],
   }
 
 }

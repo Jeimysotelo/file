@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+PIDFILE="/var/run/nginx.pid"
+BASEDIR="/var/log/nginx"
+DOMAIN="ecarrier.claro.com.co"
+HOST=$(hostname -s)
+
+LOGS="access error"
+CDRS="petitions raw events discarded"
+
+
+HOUR=$(date +%Y%m%d-%H%M)
+HOUR_SHORT=$(date +%Y%m%d-%H)
+LOGBASENAME="${BASEDIR}/${DOMAIN}"
+
+for TEMPLATE in $LOGS; do
+  /bin/mv "${LOGBASENAME}.${TEMPLATE}.log" "${LOGBASENAME}.${TEMPLATE}.log-${HOUR}";
+done
+for TEMPLATE in $CDRS; do
+  /bin/mv "${LOGBASENAME}.access.${TEMPLATE}.cdr" "${LOGBASENAME}.access.${TEMPLATE}.cdr-${HOST}-${HOUR}";
+done
+/bin/kill -USR1 "$(cat "$PIDFILE" )";
+/bin/sleep 1;
+for TEMPLATE in $LOGS; do
+  /bin/gzip "${LOGBASENAME}.${TEMPLATE}.log-${HOUR}";
+done
+for TEMPLATE in $CDRS; do
+  /bin/gzip "${LOGBASENAME}.access.${TEMPLATE}.cdr-${HOST}-${HOUR}";
+done
+for TEMPLATE in $CDRS; do
+#<<<<<<< HEAD:files/hourly_CDR_rotate.sh
+ # /bin/gsutil mv "${LOGBASENAME}.access.${TEMPLATE}.cdr-${HOST}-${HOUR_SHORT}*.gz" "gs://sirius_odatos_eu/cdr/front_end/${TEMPLATE}/$(date +"%Y/%m/%d")/";
+#=======
+<% if @environment == "development" -%>
+  /bin/gsutil mv "${LOGBASENAME}.access.${TEMPLATE}.cdr-${HOST}-${HOUR_SHORT}*.gz" "gs://sirius_odatos_dev/cdr/front_end/${TEMPLATE}/$(date +"%Y/%m/%d")/";
+<% else -%>
+  /bin/gsutil mv "${LOGBASENAME}.access.${TEMPLATE}.cdr-${HOST}-${HOUR_SHORT}*.gz" "gs://sirius_odatos_eu/cdr/front_end/${TEMPLATE}/$(date +"%Y/%m/%d")/";
+<% end -%>
+#>>>>>>> staging:templates/hourly_CDR_rotate.sh.erb
+done
+
+for TEMPLATE in $LOGS; do
+<% if @environment == "development" -%>
+<% else -%>
+  /bin/gsutil cp "${LOGBASENAME}.${TEMPLATE}.log-${HOUR}*.gz" "gs://sirius_logs/odatos/nginx/frontend/${HOST}/${TEMPLATE}/$(date +"%Y/%m/%d")/";
+<% end -%>
+done
+/bin/gsutil cp "/var/log/messages" "gs://sirius_logs/odatos/messages/$(hostname)/$(date +"%Y/%m/%d")/"
+/bin/gsutil cp "/var/log/nginx/*error*.log" "gs://sirius_logs/odatos/nginx/frontend/latest/$(hostname)/$(date +"%Y/%m/%d/")/"

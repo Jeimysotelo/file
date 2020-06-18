@@ -1,0 +1,25 @@
+-----------------------------------------------
+---- fonYou iCarrier Data local blacklists ----
+-----------------------------------------------
+
+-- Generate blacklists.lua file from this template
+
+local Blacklists = {
+
+-- Request URL top level domain (TLD) blacklist
+	-- Example: ["cn"] = true;
+	TLDomainBlacklist = {
+		["cn"] = true;
+		["ru"] = true;
+	};
+
+	-- Request URL top hostname blacklist
+	-- Example: ["google.com"] = true;
+	TopHostNameBacklist = {
+		["www.google.com"] = true;
+		["www.fonyou.com"] = true;
+	};
+
+}
+
+return Blacklists
