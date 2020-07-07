@@ -1,0 +1,27 @@
+ location /lua {
+            content_by_lua '
+                    local cjson = require("cjson")
+                    json_text = [[ true, { "foo": "bar" } ]]
+                    json_text = ngx.location.capture("/zbalanceObj/?profile=PRE&roaming=0" .. ngx.var.args)
+                    value = cjson.decode(json_text.body)
+                    --ngx.say(json_text.body)
+                    ngx.say(value["pageName"])
+          ';
+    }
+location /lua {
+            content_by_lua '
+                    local cjson = require("cjson")
+                    res = ngx.location.capture("/zbalanceObj/?" .. ngx.var.args)
+                    value = cjson.decode(res.body)
+                    if res.status ~= 200 then
+                      pageName = "noSuccess"
+                    else
+                      ngx.header["Set-Cookie"] = "JSESSIONID=" .. value["session"] .. "; Path=/; domain=.telcel.com; Expires=" .. ngx.cookie_time(ngx.time()+600)
+                      pageName = value["pageName"]
+                    end
+                    ngx.say(value["pageName"])
+                    userRespone = ngx.location.capture("/portales/" .. pageName .. ".html")
+                    ngx.say(userRespone.body)
+          ';
+    }
+

@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+PIDFILE="/var/run/nginx.pid"
+BASEDIR="/var/log/nginx"
+DOMAIN_CDR="ecarrier.claro.com.co"
+DOMAIN="clro.co"
+HOST=$(hostname -s)
+
+LOGS="access error"
+CDRS="petitions raw events discarded"
+
+
+HOUR=$(date +%Y%m%d-%H%M)
+HOUR_SHORT=$(date +%Y%m%d-%H)
+LOGBASENAME_CDR="${BASEDIR}/${DOMAIN_CDR}"
+LOGBASENAME="${BASEDIR}/${DOMAIN}"
+
+for TEMPLATE in $LOGS; do
+  /bin/mv "${LOGBASENAME}.${TEMPLATE}.log" "${LOGBASENAME}.${TEMPLATE}.log-${HOUR}";
+done
+for TEMPLATE in $CDRS; do
+  /bin/mv "${LOGBASENAME_CDR}.access.${TEMPLATE}.cdr" "${LOGBASENAME_CDR}.access.${TEMPLATE}.cdr-${HOST}-${HOUR}";
+done
+/bin/kill -USR1 "$(cat "$PIDFILE" )";
+/bin/sleep 1;
+for TEMPLATE in $LOGS; do
+  /bin/gzip "${LOGBASENAME}.${TEMPLATE}.log-${HOUR}";
+done
+for TEMPLATE in $CDRS; do
+  /bin/gzip "${LOGBASENAME_CDR}.access.${TEMPLATE}.cdr-${HOST}-${HOUR}";
+done
+for TEMPLATE in $CDRS; do
+<% if @environment == "development" -%>
+  /bin/gsutil cp "${LOGBASENAME_CDR}.access.${TEMPLATE}.cdr-${HOST}-${HOUR_SHORT}*.gz" "gs://sirius_acortador_eu/cdr/front_end_dev/${TEMPLATE}/$(date +"%Y/%m/%d")/";
+<% else -%>
+  /bin/gsutil cp "${LOGBASENAME_CDR}.access.${TEMPLATE}.cdr-${HOST}-${HOUR_SHORT}*.gz" "gs://sirius_acortador_eu/cdr/front_end/${TEMPLATE}/$(date +"%Y/%m/%d")/";
+<% end -%>
+done
+
+for TEMPLATE in $LOGS; do
+  /bin/gsutil cp "${LOGBASENAME}.${TEMPLATE}.log-${HOUR}*.gz" "gs://sirius_logs/changeplan/nginx/${HOST}/${TEMPLATE}/$(date +"%Y/%m/%d")/";
+done
