@@ -4,6 +4,9 @@ class change_plan_frontend::config inherits change_plan_frontend::params {
     domain_name => 'ecarrier.claro.com.co',
   }
 
+  ensure_resource('file', ['/opt/fonyou',],{'ensure' => 'directory'})
+  ensure_resource('file', ['/opt/fonyou/scripts',],{'ensure' => 'directory'})
+
   file { "${scripts_dir}/nginx_hourly_CDR_rotate.sh":
     content => template("${module_name}/nginx_hourly_CDR_rotate.sh.erb"),
     owner   => 'root',
