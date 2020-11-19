@@ -16,6 +16,17 @@
         <meta http-equiv="expires" content="Thu, 01 Dec 1994 16:00:00 GMT" /> 
     <link rel="stylesheet" href="styles.5e56d6e850ac0061f72a.css"></head>
     <body>
+        <script>
+            function removeMsisdn()
+            {
+                localStorage.removeItem('msisdn');
+            }
+            window.onunload = removeMsisdn();
+            window.onclose = removeMsisdn();
+
+            window.addEventListener('close', removeMsisdn);
+            window.addEventListener('unload', removeMsisdn);
+        </script>
         <app-root></app-root>
-    <script src="runtime.a55fd252565b8ccd45f4.js" defer></script><script src="polyfills-es5.70638527fa592d630599.js" nomodule defer></script><script src="polyfills.a17162ea21a2a525a8ce.js" defer></script><script src="main.0f90fc6d3da37c4d9e60.js" defer></script></body>
+    <script src="runtime.a1ea7e13aa0830b435a6.js" defer></script><script src="polyfills-es5.70638527fa592d630599.js" nomodule defer></script><script src="polyfills.a17162ea21a2a525a8ce.js" defer></script><script src="main.0f90fc6d3da37c4d9e60.js" defer></script></body>
 </html>
