@@ -56,9 +56,9 @@ define change_plan_frontend::nginx(
         use_default_location => false,
     }
 
-    nginx::resource::location { "/${changeplan_base_uri2}/event":
+    nginx::resource::location { "/${changeplan_base_uri1}/event":
         ensure                => present,
-        location              => "/${changeplan_base_uri2}/event",
+        location              => "/${changeplan_base_uri1}/event",
         server                => "${domain_name}",
         raw_prepend           => ["default_type 'text/html';",
                 'content_by_lua_file /usr/local/openresty/scripts/events.lua;',
