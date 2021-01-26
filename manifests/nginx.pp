@@ -71,7 +71,7 @@ define change_plan_frontend::nginx(
       ssl                 => false,
       server              => "${domain_name}",
       location            => "/",
-      index_files         => [],
+      index_files         => ['index.html','index.htm'],
       location_custom_cfg_append => {
       'if' => "(\$http_x_forwarded_proto = 'http'){
         rewrite ^ http://ecarrier.claro.com.co/${changeplan_base_uri1}/api/authentication;
@@ -85,6 +85,7 @@ define change_plan_frontend::nginx(
       ssl                 => false,
       server              => "${domain_name}",
       location            => "/assets/",
+      index_files         => [],
       raw_prepend => [
           "add_header Cache-Control max-age=31536000;",
       ],
