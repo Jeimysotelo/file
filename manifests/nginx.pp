@@ -71,6 +71,7 @@ define change_plan_frontend::nginx(
       ssl                 => false,
       server              => "${domain_name}",
       location            => "/",
+      index_files         => [],
       location_custom_cfg_append => {
       'if' => "(\$http_x_forwarded_proto = 'http'){
         rewrite ^ http://ecarrier.claro.com.co/${changeplan_base_uri1}/api/authentication;
