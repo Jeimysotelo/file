@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="119px" height="114px" viewBox="0 0 119 114" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <!-- Generator: Sketch 52.6 (67491) - http://www.bohemiancoding.com/sketch -->
+    <title>paquetes</title>
+    <desc>Created with Sketch.</desc>
+    <g id="Page-1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g id="MENU-PRINCIPAL" transform="translate(-121.000000, -753.000000)">
+            <g id="paquetes" transform="translate(121.000000, 753.000000)">
+                <rect id="Rectangle" fill="#FFFFFF" x="103.2" y="13.2234043" width="2.21627586" height="10.9340642"></rect>
+                <rect id="Rectangle-Copy-5" fill="#FFFFFF" x="112.8" y="36.0638298" width="2.21627586" height="10.9340642"></rect>
+                <rect id="Rectangle-Copy-7" fill="#FFFFFF" x="4.8" y="18.0319149" width="2.21627586" height="10.9340642"></rect>
+                <polygon id="Rectangle-Copy-4" fill="#FFFFFF" transform="translate(104.308138, 18.690436) rotate(-270.000000) translate(-104.308138, -18.690436) " points="103.198035 13.2330804 105.418241 13.2330804 105.418241 24.1477923 103.198035 24.1477923"></polygon>
+                <polygon id="Rectangle-Copy-6" fill="#FFFFFF" transform="translate(113.457356, 41.982443) rotate(-270.000000) translate(-113.457356, -41.982443) " points="112.347253 36.5250872 114.567459 36.5250872 114.567459 47.4397991 112.347253 47.4397991"></polygon>
+                <polygon id="Rectangle-Copy-8" fill="#FFFFFF" transform="translate(5.908138, 23.498947) rotate(-270.000000) translate(-5.908138, -23.498947) " points="4.79803522 18.0415911 7.01824065 18.0415911 7.01824065 28.9563029 4.79803522 28.9563029"></polygon>
+                <rect id="Rectangle" stroke="#FFFFFF" stroke-width="2.4000001" x="10.8" y="78.1382979" width="96.4640394" height="34.2565633"></rect>
+                <rect id="Rectangle" stroke="#FFFFFF" stroke-width="2.4000001" x="20.4" y="57.7021277" width="78.1055886" height="20.1509196"></rect>
+                <rect id="Rectangle-Copy" stroke="#FFFFFF" stroke-width="2.4000001" x="34.8" y="36.0638298" width="49.3055886" height="21.3530472"></rect>
+                <rect id="Rectangle-Copy-3" stroke="#FFFFFF" stroke-width="2.4000001" x="30" y="24.0425532" width="58.9055886" height="11.736026"></rect>
+                <rect id="Rectangle-Copy-2" fill="#FFFFFF" x="56.4" y="24.0425532" width="6.10558859" height="87.4700685"></rect>
+                <path d="M61.2483293,19.9205672 C70.1990708,19.9138407 81.977285,17.2248054 81.1992324,12.0368445 C80.4211799,6.84888364 75.6393749,3.94245119 66.6898832,10.1037441 C58.4217476,15.7959563 59.1218374,17.5879971 56.9703598,18.8843259 C56.6215898,19.0944701 50.4789687,15.6611913 50.4786211,16.1240614 C50.4761298,19.4422643 52.2975878,19.9272937 61.2483293,19.9205672 Z" id="Oval" stroke="#FFFFFF" stroke-width="2.4000001" transform="translate(65.857241, 13.274507) rotate(-29.000000) translate(-65.857241, -13.274507) "></path>
+                <path d="M49.2514801,19.9205672 C58.2022216,19.9138407 69.9804358,17.2248054 69.2023832,12.0368445 C68.4243307,6.84888364 63.6425257,3.94245119 54.693034,10.1037441 C46.4248984,15.7959563 47.1249882,17.5879971 44.9735106,18.8843259 C44.6247405,19.0944701 38.4821195,15.6611913 38.4817719,16.1240614 C38.4792806,19.4422643 40.3007386,19.9272937 49.2514801,19.9205672 Z" id="Oval-Copy" stroke="#FFFFFF" stroke-width="2.4000001" transform="translate(53.860391, 13.274507) scale(-1, 1) rotate(-29.000000) translate(-53.860391, -13.274507) "></path>
+            </g>
+        </g>
+    </g>
+</svg>
