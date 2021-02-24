@@ -14,9 +14,9 @@ class change_plan_frontend::files {
      seltype => 'httpd_sys_content_t',
    }
 
-   file { '/usr/share/nginx/html/':
+   file { "/usr/share/nginx/html/${changeplan_base_uri1}":
      ensure  => directory,
-     source  => "${source_base}/html",
+     source  => "${source_base}/html/${changeplan_base_uri1}",
      purge   => true,
      recurse => true,
      owner   => 'nginx',
