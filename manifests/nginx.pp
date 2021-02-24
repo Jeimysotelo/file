@@ -76,7 +76,7 @@ define change_plan_frontend::nginx(
       'if' => "(\$http_x_forwarded_proto = 'http'){
         rewrite ^ http://ecarrier.claro.com.co/${changeplan_base_uri1}/api/authentication;
       }",
-      'try_files' => '$uri $uri/ /changeplandev/index.html;',
+      'try_files' => "\$uri \$uri/ /${changeplan_base_uri1}/index.html;",
       }
     }
 
